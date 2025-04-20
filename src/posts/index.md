@@ -1,13 +1,13 @@
 ---
 layout: layouts/base.njk
-title: Blog
+title: Posts
 ---
 
-## Blog
+## Posts
 
 <div class="card-grid">
-{% for post in collections.blog | reverse %}
-{% if post.url != '/blog/' %}
+{% for post in collections.posts | reverse %}
+{% if post.url != '/posts/' %}
 <a href="{{ post.url }}" class="card">
 {% if post.data.image %}
 <img src="{{ post.data.image }}" alt="{{ post.data.title }}" class="card-image">
