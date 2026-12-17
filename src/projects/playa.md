@@ -25,6 +25,7 @@ The codebase is currently private. A public release is planned once it has been 
 | [**Hypatia**](#hypatia) | RAG (retrieval-augmented generation): from a recording to a cited answer |
 | [**Agents**](#agents) | Claude Code, Codex and Antigravity in tmux, driven by keystrokes, and local agents on MLX |
 | [**Recipes**](#recipes) | A Markdown cookbook with web and YouTube import |
+| [**Mouseion**](#mouseion) | Tasks and their dependency graph, shared by people and agents |
 
 <h3 id="architecture">Architecture</h3>
 
@@ -193,7 +194,7 @@ tmux -L playa-agents send-keys -t job Enter
 - **Any CLI works the same way.** Claude Code, Codex and Antigravity share one layer for input, attach and interrupt.
 - **Jobs outlive the browser.** Closing a tab only detaches it, and any session can be reopened and typed into.
 - **Keystrokes in, reports out.** Agents answer through an MCP tool, `agent_report`, with progress, questions and one final result. No screen scraping for results.
-- **Agents can start agents.** An orchestrator splits work into tasks, picks a model tier for each one and answers its workers' questions.
+- **Agents can start agents.** An orchestrator splits work into [tasks](#mouseion), picks a model tier for each one and answers its workers' questions.
 
 <a href="/images/playa/xmb-agents.webp" target="_blank"><img src="/images/playa/xmb-agents.webp" width="2000" height="1184" alt="The Agents menu" loading="lazy"></a>
 
@@ -245,5 +246,57 @@ In a video, the story is what the cook says, so the full transcript is kept with
 <a href="/images/playa/video-transcript.webp" target="_blank"><img src="/images/playa/video-transcript.webp" width="2000" height="2419" alt="The video in Alexandria with its full transcript" loading="lazy"></a>
 
 <sub>Recipes shown: [The Best Chili Recipe](https://www.spendwithpennies.com/the-best-chili-recipe/) by Holly Nilsson, Spend With Pennies, and [Big-Batch Potato Rolls](https://www.youtube.com/watch?v=smb8NETkwug) by King Arthur Baking Company.</sub>
+
+</section>
+
+<section id="mouseion" class="playa-page">
+
+<h2>Mouseion</h2>
+
+Where Playa is planned and documented. Every change to Playa starts as a task: a Markdown file that people and [agents](#agents) both read and write.
+
+<a href="/images/playa/xmb-mouseion.webp" target="_blank"><img src="/images/playa/xmb-mouseion.webp" width="2000" height="1250" alt="Mouseion in the XMB menu" loading="lazy"></a>
+
+<h3 id="task-types">Task types</h3>
+
+| Type | For | In the graph |
+|---|---|---|
+| **Standard** | Anything with several steps, services or sessions: goal, context, plan, progress log, verification, outcome | Yes |
+| **Simple** | One small change: goal, context, progress log, outcome | No |
+| **Curation** | Work done *in* Playa rather than *on* it, such as entering recipes. Kept in its own collection | If standard |
+
+<h3 id="dependency-graph">Dependency graph</h3>
+
+A standard task names the tasks it depends on, which makes the whole set a directed acyclic graph.
+
+<img class="playa-diagram on-dark" src="/images/playa/mouseion-dark.svg" width="501" height="353" alt="Tasks move from backlog to active to done, and wait on the tasks they depend on" loading="lazy">
+<img class="playa-diagram on-light" src="/images/playa/mouseion-light.svg" width="501" height="353" alt="Tasks move from backlog to active to done, and wait on the tasks they depend on" loading="lazy">
+
+- **Ready:** a task is ready when everything it depends on is done. Above, speaker labels wait for the transcription queue.
+- **In parallel:** two tasks can run at once if neither depends on the other and they change different services. LectureRecap and the transcription queue are independent, but both change Alexandria, so they take turns.
+- **Checked:** a validator rejects cycles, missing tasks and files in the wrong folder.
+
+An [orchestrator agent](#agents) reads this graph to decide which tasks its workers can start.
+
+<h3 id="example-task">Example task</h3>
+
+LectureRecap answers a question about a course with clips from its lectures. It needed word-level timestamps first, so it depends on timed transcripts:
+
+```yaml
+id: lecture-recap
+type: standard
+status: done
+depends_on: [timed-transcripts, rename-sage-hypatia]
+primary: [alexandria]                          # changed and owned by this task
+secondary: [hypatia, courseworld, frontend]    # touched lightly
+```
+
+The same file in Mouseion:
+
+<a href="/images/playa/task.webp" target="_blank"><img src="/images/playa/task.webp" width="2000" height="663" alt="The LectureRecap task, with its services, dependencies and checklist" loading="lazy"></a>
+
+<h3>The name</h3>
+
+Named after the Mouseion of Alexandria, a research campus and "shrine of the muses" that gave rise to the word museum. The library that gave [Alexandria](#alexandria) its name was part of it.
 
 </section>
