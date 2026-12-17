@@ -1,0 +1,105 @@
+---
+layout: layouts/base.njk
+---
+{# The Playa project page only: base.njk plus a section bar fixed to the bottom
+   of the window. Its styles and script live here, so no other page has them. #}
+<style>
+  body { padding-bottom: 48px; }                 /* the footer ends above the bar */
+
+  .playa-page { scroll-margin-top: calc(var(--header-h) + 8px); }
+  .playa-page + .playa-page { margin-top: 4.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .playa-page h3, .playa-page h4 { scroll-margin-top: calc(var(--header-h) + 16px); }
+  .playa-page > p, .playa-page > ul, .playa-page > ol { max-width: var(--measure-prose); }
+  .playa-page > p:has(img) { max-width: none; }
+  .playa-page img {
+    display: block;
+    width: 100%;
+    max-height: none;
+    margin: 1.5rem 0;
+    border: 1px solid var(--rule);
+    box-sizing: border-box;
+  }
+  .playa-page td img { margin: 0; }
+  .playa-page sub { vertical-align: baseline; font-size: 0.8125rem; color: var(--muted); }
+  .playa-page thead:not(:has(th:not(:empty))) { display: none; }
+
+  /* Each diagram is drawn for dark and for light; the site's own switch picks. */
+  .playa-page .playa-diagram { border: none; border-radius: 0; }
+  html:not(.light-mode) .playa-diagram.on-light,
+  html.light-mode .playa-diagram.on-dark { display: none; }
+
+  .playa-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+    height: 48px;
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  main .playa-nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 15px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+  }
+  main .playa-nav a:hover { color: var(--text-strong); }
+  main .playa-nav a[aria-current] {
+    color: var(--text-strong);
+    background: var(--accent-soft);
+    border-bottom-color: var(--accent);
+    cursor: default;
+  }
+  .playa-nav svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .playa-nav a[aria-current] svg { stroke: var(--accent); }
+
+  /* Narrow windows: icons, and the name of the open section only */
+  @media screen and (max-width: 760px) {
+    .playa-nav { justify-content: space-around; }
+    .playa-nav a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+</style>
+
+{{ content | safe }}
+
+<nav class="playa-nav" aria-label="Playa">
+  <a href="#playa"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2"/><path d="M3.6 6.6v7h8.8v-7"/><path d="M6.6 13.6V9.8h2.8v3.8"/></svg><span>Playa</span></a>
+  <a href="#courseworld"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3 1.2 6.3 8 9.6l6.8-3.3z"/><path d="M4 7.8v3.4c1 1.1 2.4 1.7 4 1.7s3-.6 4-1.7V7.8"/><path d="M14.8 6.3v4"/></svg><span>Courseworld</span></a>
+  <a href="#alexandria"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 5.6 8 2.2l6 3.4z"/><path d="M3.8 6v5.8M6.6 6v5.8M9.4 6v5.8M12.2 6v5.8"/><path d="M2 13.6h12"/></svg><span>Alexandria</span></a>
+  <a href="#hypatia"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="3.6" r="1.7"/><circle cx="3.4" cy="12" r="1.7"/><circle cx="12.6" cy="12" r="1.7"/><path d="M7.2 5.1 4.2 10.5M8.8 5.1l3 5.4M5.1 12h5.8"/></svg><span>Hypatia</span></a>
+  <a href="#agents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.6" y="2.6" width="12.8" height="10.8" rx="1.4"/><path d="m4.4 6 2.2 2-2.2 2M8.4 10.4h3"/></svg><span>Agents</span></a>
+  <a href="#recipes"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.8 7.2h10.4v4.2a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2z"/><path d="M1.2 8.6h1.6M13.2 8.6h1.6"/><path d="M5.8 5c-.8-.9.8-1.6 0-2.6M8 5c-.8-.9.8-1.6 0-2.6M10.2 5c-.8-.9.8-1.6 0-2.6"/></svg><span>Recipes</span></a>
+</nav>
+
+<script>
+  // Mark the section being read: the last one whose top has passed the upper third of the window.
+  (function() {
+    var links = [].slice.call(document.querySelectorAll(".playa-nav a"));
+    var pages = links.map(function(a) { return document.querySelector(a.getAttribute("href")); });
+    var queued = false;
+    function mark() {
+      queued = false;
+      var at = 0;
+      pages.forEach(function(p, i) { if (p.getBoundingClientRect().top < window.innerHeight / 3) at = i; });
+      links.forEach(function(a, i) {
+        if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(mark); } }
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    mark();
+  })();
+</script>
