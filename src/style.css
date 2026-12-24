@@ -264,7 +264,9 @@ header nav .winamp-toggle {
 }
 
 /* Floating Webamp player.
-   Webamp centers itself inside this container, so the box needs real
+   Webamp centers itself over this container but renders into <body>, so the
+   container is an empty box that must not intercept clicks. The player's own
+   z-index is set in base.njk. For the centering, the box needs real
    dimensions — a zero-size div puts half the player above its own top edge,
    i.e. underneath the sticky header where the title bar can't be grabbed.
    275 x 464 is main (275x116) + equalizer (275x116) + playlist (275x232),
@@ -275,7 +277,7 @@ header nav .winamp-toggle {
   left: 24px;
   width: 275px;
   height: 464px;
-  z-index: 900;
+  pointer-events: none;
 }
 
 #winamp-container[hidden] {

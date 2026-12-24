@@ -96,24 +96,37 @@
   </main>
   {% include "components/footer.njk" %}
 
-  <!-- Webamp will attempt to center itself within this div -->
+  <!-- Webamp only measures this div to position itself; the player is rendered
+       into <body>, so hiding or styling this div does not affect it. -->
   <div id="winamp-container" hidden></div>
   <script>
-    // Lazily builds the player on first toggle, then just shows/hides it.
+    // Lazily builds the player on first toggle, then closes/reopens it.
     // The bundle is deferred, so this only ever runs on a real click.
     (function() {
       var webamp = null;
+      var isOpen = false;
+
+      function setOpenState(open) {
+        isOpen = open;
+        var button = document.getElementById("winamp-toggle");
+        if (!button) return;
+        button.textContent = open ? "🔊" : "🔇";
+        button.setAttribute("aria-pressed", open ? "true" : "false");
+      }
 
       window.toggleWinamp = function() {
-        var button = document.getElementById("winamp-toggle");
         var container = document.getElementById("winamp-container");
         if (!container) return;
 
         if (webamp) {
-          container.hidden = !container.hidden;
-          if (button) {
-            button.textContent = container.hidden ? "🔇" : "🔊";
-            button.setAttribute("aria-pressed", container.hidden ? "false" : "true");
+          if (isOpen) {
+            webamp.pause();
+            // Webamp 1.4.0 has no public close(); recheck this if upgrading.
+            webamp.store.dispatch({ type: "CLOSE_WINAMP" });
+            setOpenState(false);
+          } else {
+            webamp.reopen();
+            setOpenState(true);
           }
           return;
         }
@@ -148,15 +161,13 @@
           initialSkin: {
             url: "/webamp/base-2.91.wsz"
           },
-          container: container,
+          zIndex: 900,
         });
+        // Keep the header button in sync with the player's own close button.
+        webamp.onClose(function() { setOpenState(false); });
         // Returns a promise indicating when it's done loading.
         webamp.renderWhenReady(container);
-
-        if (button) {
-          button.textContent = "🔊";
-          button.setAttribute("aria-pressed", "true");
-        }
+        setOpenState(true);
       };
     })();
   </script>
