@@ -1,7 +1,13 @@
 module.exports = {
-  // `hidden: true` in a page's front matter keeps it out of every collection,
-  // so it disappears from the card grids and the featured sections on the home
-  // page. The page itself is still built, so a direct link keeps working.
+  // Two front matter flags keep a page out of every collection, so it
+  // disappears from the card grids, the RSS feed and the featured sections on
+  // the home page:
+  //   `hidden: true`   - the page isn't built at all, so direct links 404.
+  //   `unlisted: true` - the page is still built, so a direct link works.
+  // If both are set, `hidden` wins.
+  permalink: (data) => (data.hidden === true ? false : data.permalink),
   eleventyExcludeFromCollections: (data) =>
-    data.hidden === true ? true : data.eleventyExcludeFromCollections,
+    data.hidden === true || data.unlisted === true
+      ? true
+      : data.eleventyExcludeFromCollections,
 };

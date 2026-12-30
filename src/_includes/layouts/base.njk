@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 
   <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
+  <link rel="alternate" type="application/rss+xml" title="Dennis Farmer" href="/feed.xml">
   <!--
   Webamp - Implementation of Winamp in HTML5 and Javascript
   https://github.com/captbaritone/webamp
@@ -83,8 +84,8 @@
     }
   </script>
   {% include "components/header.njk" %}
-  {% if page.url != '/' %}
-  {% set seg = page.url.split('/')[1] %}
+  {% if page.url and page.url != '/' %}
+  {% set seg = (page.url or "").split('/')[1] %}
   <div class="page-band {{ seg }}">
     <div class="page-band-inner">
       <span class="page-band-eyebrow">{{ seg }}</span>

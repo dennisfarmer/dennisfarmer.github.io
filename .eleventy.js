@@ -22,6 +22,8 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "public/dennis_farmer_music_resume.pdf": "dennis_farmer_music_resume.pdf" });
   eleventyConfig.addPassthroughCopy({ "public/dennisfj.sh": "dennisfj.sh" });
   eleventyConfig.addPassthroughCopy("CNAME");
+  // RSS wants RFC 822 dates; used by src/feed.njk.
+  eleventyConfig.addFilter("rssDate", date => new Date(date).toUTCString());
   eleventyConfig.addCollection("posts", function(collectionApi) {
     // Exclude the section's own index page, so collections.posts counts only
     // actual posts. That lets the header drop the Posts tab when every post is

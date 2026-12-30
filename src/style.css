@@ -635,6 +635,14 @@ ul, ol {
 
 li { margin-bottom: 0.4rem; }
 
+/* Numbered list with "1)" markers instead of "1." */
+@counter-style paren-decimal {
+  system: extends decimal;
+  suffix: ") ";
+}
+
+.paren-list { list-style-type: paren-decimal; }
+
 blockquote {
   margin: 1.75rem 0;
   padding: 0.25rem 0 0.25rem 1.25rem;
